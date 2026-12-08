@@ -210,6 +210,7 @@ export default async function Home({ searchParams }: HomeProps) {
 }</code></pre>
         </figure>
         <div class="box check"><span class="box-title">✅ 확인하는 법 (작성자 검증 결과와 비교)</span>
+          <p>아래 표의 상품 이름은 작성자가 올려 둔 예시입니다. 확인하기 전에 내 서비스에도 제목에 <strong>"아이패드"</strong>가 들어간 상품, <strong>"Nintendo Switch"</strong>가 들어간 상품, <strong>%</strong>가 든 상품(예: "배터리 100% 보조배터리")을 하나씩 먼저 등록하세요. 그래야 결과를 비교할 수 있어요.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>검색어</th><th>기대 결과</th></tr></thead>
@@ -804,6 +805,7 @@ export default async function ProductPage({ params }: PageProps) {
             <li>"거래완료로 변경" → 뱃지가 "거래완료", 버튼이 "판매중으로 되돌리기"로 바뀐다</li>
             <li>목록에서 그 카드 사진이 흐려지고, "판매중만 보기"에서는 빠진다</li>
             <li>(조작) <kbd>F12</kbd>로 숨은 칸 <code>name="status"</code> 값을 <code>toString</code>이나 <code>deleted</code>로 바꿔 제출 → 상태가 바뀌지 않는다</li>
+            <li>(조작) 내 상품 상세에서 상태 버튼 위 숨은 칸 <code>name="id"</code> 값을 <strong>다른 계정의 상품 번호</strong>로 바꿔 제출 → 그 상품 상세 주소를 열어 보면 상태 뱃지가 그대로다</li>
           </ul>
         </div>
         <figure class="code cmd">

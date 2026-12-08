@@ -51,7 +51,7 @@
         </div>
         <ol>
           <li>GitHub에 새 저장소 <code>my-market</code>을 만들고 push (<a href="../../01-linktree-clone/tutorial/week4.html#step-2">1단계 방법</a>)</li>
-          <li>Neon <code>dev</code> 브랜치를 만들고 <code>.env.local</code>을 dev 주소로 교체, 기본 브랜치의 테스트 데이터 정리 (<a href="../../01-linktree-clone/tutorial/week4.html#step-3">1단계 방법</a>)</li>
+          <li>Neon <code>dev</code> 브랜치를 만들고 <code>.env.local</code>을 dev 주소로 교체, 기본 브랜치의 테스트 데이터 정리 (<a href="../../01-linktree-clone/tutorial/week4.html#step-3">1단계 방법</a>). dev 브랜치를 <strong>먼저</strong> 만들어 두고, 지우기 전에 기본 브랜치에서 <code>SELECT count(*) FROM "user";</code>로 몇 줄이 지워질지 먼저 본 뒤 <code>DELETE</code>를 실행합니다. 실수로 지워도 dev 브랜치에는 지우기 전 데이터가 남아 있어요</li>
           <li>Vercel Storage에서 Blob 저장소 <code>my-market-prod</code>를 <strong>Public</strong>으로 만든다</li>
         </ol>
         <div class="box help"><span class="box-title">🆘 DB를 정리하면 개발 저장소에 사진이 남아요</span><p>기본 브랜치에서 <code>DELETE FROM "user";</code>를 하면 상품 줄은 지워지지만, 그 사진 파일은 <code>my-market-dev</code> 저장소에 남습니다(개발 중에 올린 것이니까요). 개발 저장소는 테스트용이라 그대로 둬도 되고, 4단계의 점검 스크립트로 정리해도 됩니다.</p></div>
