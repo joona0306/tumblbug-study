@@ -144,6 +144,12 @@ export function TrackFunnel({ projectId, step }: { projectId: number; step: "vie
 }</code></pre>
         </figure>
         <div class="box why"><span class="box-title">💡 개인정보 없이 사람을 세는 법</span>방문자는 브라우저 쿠키(<code>moa-vid</code>)의 <strong>무작위 값</strong>으로만 구분합니다. 로그인 계정·IP 와 연결하지 않아요. 같은 방문자·프로젝트·단계는 기본 키 + <code>ON CONFLICT DO NOTHING</code> 으로 <strong>한 번만</strong> 셉니다 (새로고침해도 한 번). 창작자가 자기 프로젝트를 보는 것은 세지 않습니다.</div>
+        <p><code>db/schema.ts</code> 에 퍼널 기록 표(<code>funnel_event</code>)를 더했다면, 마이그레이션을 만들어 <strong>개발 DB</strong> 에 적용합니다. 운영 DB 는 합칠 때 CD(14주차)가 마이그레이션합니다.</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>npx drizzle-kit generate --name funnel_event
+npm run db:migrate</code></pre>
+        </figure>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>후원 흐름의 다섯 지점에 "여기까지 왔다"는 발자국을 남기게 했습니다. 18주차에 이 발자국으로 "가장 많이 빠지는 곳"을 찾습니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="t15-s1-funnel"><span>퍼널 기록 (표·마이그레이션·브라우저/서버 기록)</span></label></li>
@@ -316,6 +322,26 @@ export function createPool(connectionString: string, max = 5): Pool {
   });
   return pool;
 }</code></pre>
+          </figure>
+          <p><code>db/pool.ts</code> 를 만들기만 하면 앱은 여전히 옛 연결을 씁니다. <strong>앱이 이 함수를 쓰도록</strong> 6주차에 만든 <code>db/index.ts</code> 의 <code>new Pool({ … })</code> 를 <code>createPool(serverEnv().DATABASE_URL, 5)</code> 로 바꿉니다:</p>
+          <figure class="code" data-src="db/index.ts" data-tag="week16-step1">
+            <figcaption><span class="label">db/index.ts (createPool 을 쓰도록)</span></figcaption>
+            <pre><code>import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { serverEnv } from "@/lib/env";
+import { createPool } from "./pool";
+import * as schema from "./schema";
+
+// DB 연결 통로. 1~3단계의 Neon 전용 HTTP 드라이버 대신 표준 PostgreSQL 드라이버(pg)를 쓴다 — ADR-005
+//  - 트랜잭션(둘 다 되거나 둘 다 안 되게)을 쓸 수 있다 (11주차 결제)
+//  - Neon 뿐 아니라 CI·Docker 의 일반 PostgreSQL 에도 같은 코드로 붙는다 (16주차 EC2)
+// Pool = 연결 여러 개를 만들어 두고 돌려 쓰는 "연결 보관함". 요청마다 새로 연결하지 않아 빠르다.
+// 서버리스(Vercel)에서는 함수 하나가 연결을 많이 잡지 않게 작게(5개) 둔다. Neon 풀러가 뒤에서 나눠 쓴다.
+// 끊긴 연결 처리(pool.on("error"))는 db/pool.ts 에 — 15주차에 Sentry 가 잡은 장애를 고친 곳
+const pool = createPool(serverEnv().DATABASE_URL, 5);
+
+export const db = drizzle({ client: pool, schema });
+// 함수가 db 를 인자로 받을 때 쓰는 타입 (테스트에서는 트랜잭션용 db 를 넘길 수 있다)
+export type Db = NodePgDatabase&lt;typeof schema&gt;;</code></pre>
           </figure>
           <figure class="code" data-src="tests/db/pool.test.ts" data-tag="week16-step1">
             <figcaption><span class="label">tests/db/pool.test.ts — 장애를 재현하는 테스트</span></figcaption>

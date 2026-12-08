@@ -440,6 +440,13 @@ export function serverEnv(): Env {
           <li><strong>Connect</strong> → pooling <strong>켠</strong> 주소(앱용 → Vercel) · pooling <strong>끈</strong> 주소(마이그레이션용 → GitHub). 둘 다 끝을 <code>sslmode=verify-full</code> 로</li>
           <li>개발용 프로젝트의 <strong>Project ID</strong> → GitHub 변수 <code>NEON_PROJECT_ID</code> · 계정 → API keys → <code>github-actions</code> → 비밀값 <code>NEON_API_KEY</code></li>
         </ol>
+        <h3>①-2 Vercel: 프로젝트 만들기 (4단계 앱을 처음 올릴 때)</h3>
+        <ol>
+          <li>Vercel → <strong>Add New… → Project</strong> → GitHub 저장소 <code>my-moa</code> 옆 <strong>Import</strong></li>
+          <li>Framework: <strong>Next.js</strong> (자동). 앱이 저장소 맨 위에 있으면 <strong>Root Directory</strong> 는 그대로 둡니다 (교재 정답 저장소처럼 하위 폴더에 있을 때만 <code>projects/04-tumblbug-mvp</code> 처럼 지정)</li>
+          <li>처음 한 번은 Vercel 이 바로 빌드하다 실패할 수 있습니다 (아직 환경 변수가 없어서) — 괜찮아요. 그 뒤로는 <code>vercel.json</code> 의 <code>"git": { "deploymentEnabled": false }</code> 때문에 Vercel 이 스스로 배포하지 않고, 배포는 GitHub Actions 만 합니다</li>
+        </ol>
+        <p class="muted">같은 내용이 정답의 <code>docs/deploy.md</code> 2번에 있습니다. 화면 메뉴 이름은 Vercel 업데이트로 바뀔 수 있어요.</p>
         <h3>② Vercel: 환경 변수 7개</h3>
         <div class="table-wrap"><table>
           <thead><tr><th>이름</th><th>Type</th><th>Production</th><th>Preview</th></tr></thead>
@@ -488,6 +495,7 @@ export function serverEnv(): Env {
             <tr><td>Environments → <strong>production</strong></td><td>Secret <code>DATABASE_URL</code>(pooling <strong>끈</strong> 운영 주소) · Variable <code>PRODUCTION_URL</code> · Deployment branches: <code>main</code> 만</td></tr>
           </tbody>
         </table></div>
+        <div class="box term"><span class="box-title">📌 SENTRY_AUTH_TOKEN 만들기</span>배포 때 Sentry 에 소스맵·릴리스를 올리는 열쇠입니다. 5주차에 <code>.env.local</code> 의 이 칸을 비워 두었다면 지금 만듭니다: Sentry → <strong>Organization Settings → Developer Settings → Organization Tokens</strong> 에서 새 토큰을 만들고, <strong>만든 직후 한 번만</strong> 보이니 바로 GitHub 비밀값 <code>SENTRY_AUTH_TOKEN</code> 에 넣으세요. (Sentry 공식 문서가 CI 용으로 권하는 토큰 종류입니다. 메뉴 이름은 바뀔 수 있어요)</div>
         <div class="box why"><span class="box-title">💡 production "환경"을 따로 만드는 이유</span>운영 DB 주소는 이 환경에 연결된 작업(<code>production</code> job)에서만 꺼낼 수 있습니다. 다른 브랜치나 미리보기 작업이 운영 비밀값을 쓰지 못하게 막는 벽이에요. (승인자 지정은 비공개 저장소면 유료 요금제에서만 — 그래서 이 교재에서는 합치기가 관문입니다.)</div>
         <div class="box help"><span class="box-title">🆘 막혔을 때</span>
           <details><summary>토큰을 새로 발급했는데 403</summary><p>옛 토큰을 지운 직후, 이미 돌고 있던 실행이 옛 토큰을 쓰다가 막힌 경우였습니다. 새 토큰을 넣은 뒤 <strong>Re-run</strong> 하면 됩니다.</p></details>
@@ -506,7 +514,7 @@ export function serverEnv(): Env {
       <div class="step-body">
         <ol>
           <li>작은 변경으로 브랜치 → PR → Actions 의 <strong>CI/CD</strong> 가 ci → preview 순서로 도는지, PR 에 미리보기 주소 댓글이 달리는지</li>
-          <li>미리보기 주소에서 예시 계정으로 로그인 (미리보기 DB = 개발 DB 복사본 → <code>docs/accounts.md</code>)</li>
+          <li>미리보기 주소에서 예시 계정으로 로그인 (미리보기 DB = 개발 DB 복사본이라 6주차 시드의 예시 계정이 그대로 있어요 — 예: <code>supporter_kim@seed.moa.test</code> / 비밀번호 <code>moa-dev-1234</code>)</li>
           <li>PR 을 합친다 → production 이 끝나면 운영 주소 <code>/api/health</code> 의 <code>commit</code> 이 합친 커밋인지</li>
           <li>PR 이 닫히면 Neon Branches 에서 <code>preview/pr-N</code> 이 사라졌는지</li>
           <li>운영 주소에서 가입 → Neon <code>moa-prod</code> SQL Editor 에서 내 계정만 관리자로: <code>update "user" set role = 'admin' where email = '내이메일';</code></li>
