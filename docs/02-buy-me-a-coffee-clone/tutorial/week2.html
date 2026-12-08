@@ -661,6 +661,7 @@ function Result({ title, message, order }) {
             <li>주소창에 <code>http://localhost:3000/support/success?paymentKey=test&amp;orderId=복사한값&amp;amount=100</code> 입력</li>
             <li>→ <strong>"결제 금액이 올바르지 않아요"</strong>, 그 줄은 <code>failed</code> / <code>AMOUNT_MISMATCH</code>. 터미널에는 <code>[결제] 금액 불일치 … 요청=100 기록=3000</code> 로그가 찍힌다</li>
           </ol>
+          <p>4단계를 마친 뒤에는 결제창을 닫는 순간 그 줄이 <code>failed</code> / <code>USER_CANCEL</code>로 바뀌어서 이 순서로는 다시 해볼 수 없어요. 그때는 <strong>결제창을 띄운 채로 두고</strong>, 다른 탭에서 Neon의 pending 줄 <code>order_id</code>를 복사해 또 다른 탭 주소창에 위 주소를 넣습니다.</p>
         </div>
         <div class="box help"><span class="box-title">🆘 막혔을 때</span>
           <details><summary>"결제를 승인하지 못했어요" + 인증 관련 메시지</summary><p><code>TOSS_SECRET_KEY</code>가 클라이언트 키와 짝이 맞는지(둘 다 문서용, 또는 둘 다 내 결제위젯 연동 키) 확인하고 서버를 다시 켜세요.</p></details>

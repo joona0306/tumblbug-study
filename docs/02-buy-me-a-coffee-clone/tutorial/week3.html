@@ -382,7 +382,7 @@ git commit -m "3주차: 크리에이터 대시보드"</code></pre>
           <table>
             <thead><tr><th>공격</th><th>해보는 법</th><th>기대하는 결과</th><th>막는 코드</th></tr></thead>
             <tbody>
-              <tr><td>100원만 내고 3,000원 후원한 척</td><td>2주차 3단계 "금액 위조" 실습</td><td>"결제 금액이 올바르지 않아요", <code>AMOUNT_MISMATCH</code></td><td>성공 페이지의 금액 비교</td></tr>
+              <tr><td>100원만 내고 3,000원 후원한 척</td><td>"후원하기" → <strong>결제창을 띄운 채로 두고</strong> 다른 탭에서 Neon → support 표의 pending 줄 <code>order_id</code> 복사 → 또 다른 탭 주소창에 <code>/support/success?paymentKey=test&amp;orderId=복사한값&amp;amount=100</code> (2주차 4단계 뒤로는 결제창을 닫으면 그 줄이 바로 <code>USER_CANCEL</code>이 되어 2주차 3단계 순서로는 안 됩니다)</td><td>"결제 금액이 올바르지 않아요", <code>AMOUNT_MISMATCH</code></td><td>성공 페이지의 금액 비교</td></tr>
               <tr><td>후원 메시지에 코드 심기</td><td>메시지에 <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>를 쓰고 결제 완료</td><td>공개 페이지에 글자 그대로 보이고, 알림창이 뜨지 않는다</td><td>React가 글자를 자동으로 안전하게 바꿔 출력</td></tr>
               <tr><td>엄청 긴 메시지</td><td><kbd>F12</kbd>로 textarea의 <code>maxlength</code>를 지우고 101자 이상 입력 후 후원하기</td><td>"메시지는 100자 이하로 써주세요.", 결제창이 열리지 않는다</td><td><code>createSupport</code>의 글자 수 검사</td></tr>
               <tr><td>한 결제로 두 번 후원</td><td>감사 화면에서 계속 새로고침</td><td>후원 건수가 늘지 않는다</td><td>"pending일 때만 paid로" 조건</td></tr>
