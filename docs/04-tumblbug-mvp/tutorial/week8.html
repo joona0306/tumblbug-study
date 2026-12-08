@@ -238,7 +238,9 @@ export async function createReward(_prev: RewardFormState, formData: FormData): 
         </figure>
         <div class="box why"><span class="box-title">💡 왜 서버 액션마다 "내 프로젝트인지"를 먼저 확인하나요?</span>폼의 <code>projectId</code> 는 브라우저가 보내는 값이라 누구나 고칠 수 있습니다. 남의 프로젝트 번호로 바꿔 보내도 리워드가 붙지 않도록, <strong>서버에서 소유자를 확인</strong>합니다 (<code>requireMyProject</code>).</div>
         <p>후원이 들어온 리워드는 <strong>가격 변경·삭제를 막습니다</strong> — 이미 산 사람이 있는 물건의 가격을 바꾸면 안 되니까요.</p>
-        <div class="box check"><span class="box-title">✅ 확인하는 법</span>수정 화면 아래에서 리워드 추가 → 목록에 나타남, 수정·삭제 가능 · 11개째는 "10개까지" 안내</div>
+        <div class="box check"><span class="box-title">✅ 확인하는 법</span>수정 화면 아래에서 리워드 추가 → 목록에 나타남, 수정·삭제 가능 · 11개째는 "10개까지" 안내
+          <p><strong>남의 프로젝트 조작</strong>: 예시 계정 <code>ohneul_workshop@seed.moa.test</code>(비밀번호 <code>moa-dev-1234</code>)로 로그인해 내 프로젝트 수정 화면을 엽니다. Neon SQL Editor(<code>tumblbug_dev</code>)에서 <code>SELECT id FROM project WHERE title = '산과 들을 담은 수제 머그 2차';</code> 로 남(흙과불)의 프로젝트 번호를 찾고, <kbd>F12</kbd>로 새 리워드 폼의 숨은 칸 <code>name="projectId"</code> 값을 그 번호로 바꿔 추가 → <code>SELECT * FROM reward WHERE project_id = 그 번호;</code> 결과에 방금 넣은 리워드가 <strong>없어야</strong> 합니다. 같은 방법으로 내 리워드 삭제 폼의 숨은 칸 <code>name="rewardId"</code> 를 남의 리워드 번호(위 SELECT 결과의 <code>id</code>)로 바꿔 보내도, 남의 리워드는 그대로 남아 있어야 해요.</p>
+        </div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>창작자가 리워드(가격·한정 수량·전달 예정 달·배송 여부)를 관리할 수 있게 됐습니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="t8-s2-reward"><span>리워드 추가·수정·삭제 (내 프로젝트만)</span></label></li>

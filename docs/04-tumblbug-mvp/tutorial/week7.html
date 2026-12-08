@@ -371,6 +371,17 @@ export async function resizeImage(file: File): Promise&lt;File&gt; {
   return new File([blob], "photo.jpg", { type: "image/jpeg" });
 }</code></pre>
         </figure>
+        <h3>사진 저장소 준비</h3>
+        <ol>
+          <li>4단계용 Vercel Blob 저장소를 <strong>새로</strong> 만듭니다 — <a href="../../03-marketplace-clone/tutorial/week2.html#step-2">3단계 2주차 2단계 ①</a>과 같은 방법 (이름 예: <code>moa-photos</code>, 접근 방식 <strong>Public</strong>)</li>
+          <li>만든 저장소의 <code>BLOB_READ_WRITE_TOKEN</code> 값을 내 <code>.env.local</code> 에 한 줄 추가 (3단계 때와 같은 자리에서 복사). 이 저장소는 14주차에 운영 Vercel 프로젝트에도 연결합니다</li>
+          <li>사진 업로드에 쓰는 패키지 설치</li>
+        </ol>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널</span></figcaption>
+          <pre><code>npm i @vercel/blob@2.8.0 server-only@0.0.1</code></pre>
+        </figure>
+        <div class="box help"><span class="box-title">🆘 토큰이 없으면 테스트가 조용히 건너뛰어요</span>7주차 4단계의 사진 업로드 흐름 테스트는 <code>BLOB_READ_WRITE_TOKEN</code> 이 없으면 "BLOB_READ_WRITE_TOKEN 이 없어서 건너뜀"으로 건너뜁니다. 실패가 아니라 <strong>건너뜀</strong>으로 나오면 <code>.env.local</code> 을 확인하세요.</div>
         <figure class="code" data-src="lib/blob.ts" data-tag="tumblbug-week7-step3" data-lines="4-23">
           <figcaption><span class="label">lib/blob.ts</span></figcaption>
           <pre><code>// 사진 저장소(Vercel Blob) 도우미 — 서버에서만 쓴다 (토큰이 브라우저로 새면 안 되므로 server-only)
@@ -480,6 +491,10 @@ test("남의 프로젝트 수정 화면은 '없는 페이지'", async ({ page })
         <div class="box why"><span class="box-title">💡 DB 에서 프로젝트 번호를 찾는 이유는?</span>시드를 다시 넣을 때마다 번호가 바뀝니다. 번호를 코드에 적어 두면 다음번에 깨져요. 그래서 제목으로 번호를 찾습니다.</div>
         <div class="box term"><span class="box-title">📌 원격 DB 라 느릴 수 있다</span>개발 DB(Neon)가 해외 리전이라 쿼리마다 조금씩 시간이 걸립니다. 화면 확인을 기다리는 시간을 넉넉히(10초) 두고, 사진 업로드처럼 오래 걸리는 곳은 20초까지 기다립니다 (8주차 5단계에서 공용 도우미로 정리).</div>
         <div class="box check"><span class="box-title">✅ 확인하는 법</span><code>npm run test:e2e</code> → projects·auth 흐름 테스트 통과</div>
+        <div class="box help"><span class="box-title">🆘 테스트가 중간에 실패하면 개발 DB 에 데이터가 남아요</span><p>흐름 테스트는 개발 DB(Neon)와 실제 Blob 저장소를 씁니다. 만들기·수정 테스트는 맨 끝에서 자기가 만든 프로젝트와 사진을 지우는데, 그 전에 실패하거나 끊기면 <code>흐름 테스트 프로젝트 …</code> 라는 제목의 프로젝트가 남습니다. Neon SQL Editor(<code>tumblbug_dev</code>)에서 먼저 세어 보고, 숫자가 맞으면 같은 조건으로 지우세요. 그 프로젝트의 사진은 Blob 저장소에 남으니, 지우기 전 SELECT 결과의 <code>image_url</code> 파일을 저장소 목록에서 찾아 지웁니다.</p>
+          <figure class="code"><figcaption><span class="label">Neon SQL Editor (tumblbug_dev) — 먼저 세어 보고, 같은 조건으로 지우기</span></figcaption><pre><code>SELECT id, title, image_url FROM project WHERE title LIKE '흐름 테스트 프로젝트%';
+DELETE FROM project WHERE title LIKE '흐름 테스트 프로젝트%';</code></pre></figure>
+        </div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>"만들기·수정·권한"을 사람이 매번 눌러 보지 않아도 되게 테스트로 남겼습니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="t7-s4-e2e"><span>프로젝트 흐름 테스트 통과</span></label></li>

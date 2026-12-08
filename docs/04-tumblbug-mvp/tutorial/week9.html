@@ -238,6 +238,12 @@ export const rateLimit = pgTable(
   (t) =&gt; [primaryKey({ columns: [t.key, t.windowStart] })],
 );</code></pre>
         </figure>
+        <p>새 표를 더했으니 마이그레이션을 만들어 개발 DB 에 적용합니다.</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>npx drizzle-kit generate --name rate_limit
+npm run db:migrate</code></pre>
+        </figure>
         <figure class="code" data-src="lib/rate-limit.ts" data-tag="tumblbug-week9-step2" data-lines="5-25">
           <figcaption><span class="label">lib/rate-limit.ts</span></figcaption>
           <pre><code>// 요청 수 제한 (고정 시간 칸 방식): 1분을 한 칸으로 보고, 칸마다 요청 수를 센다.
@@ -455,6 +461,10 @@ test("API: 커서로 끝까지 넘기면 빠짐·중복 없이 전부 나온다"
         </figure>
         <div class="box help"><span class="box-title">🆘 같은 DB 를 쓰는 테스트끼리 서로 흔든다</span>흐름 테스트는 여러 파일이 <strong>동시에</strong> 같은 DB 를 씁니다. 다른 테스트가 프로젝트를 만들고 지우는 사이에 "전체 개수가 N개"를 확인하면 가끔 틀려요. 그래서 ① 내 테스트만의 표식(TAG)을 붙인 데이터만 세고 ② 기기와 무관한 테스트는 desktop 에서만 ③ 전체 개수 대신 "성공·실패 배지 0개"처럼 흔들리지 않는 것을 확인합니다.</div>
         <div class="box check"><span class="box-title">✅ 확인하는 법</span><code>npm run test:e2e</code> → 커서로 끝까지: 빠짐·중복 없이 30개, 5페이지 · 잘못된 값 400 · 무한 스크롤 30개 + 끝 안내</div>
+        <div class="box help"><span class="box-title">🆘 테스트가 끊기면 임시 프로젝트 30개가 남아요</span><p>이 테스트는 개발 DB(Neon)에 <code>[무한스크롤 테스트 …]</code> 제목의 프로젝트 30개를 넣고, 끝에서(<code>afterAll</code>) 지웁니다. 테스트를 중간에 강제로 끊었다면 남아 있을 수 있어요. Neon SQL Editor(<code>tumblbug_dev</code>)에서 먼저 세어 보고, 숫자가 맞으면 같은 조건으로 지우세요.</p>
+          <figure class="code"><figcaption><span class="label">Neon SQL Editor (tumblbug_dev) — 먼저 세어 보고, 같은 조건으로 지우기</span></figcaption><pre><code>SELECT count(*) FROM project WHERE title LIKE '[무한스크롤 테스트%';
+DELETE FROM project WHERE title LIKE '[무한스크롤 테스트%';</code></pre></figure>
+        </div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>API 의 약속(빠짐·중복 없음, 400, 요청 제한 헤더)과 무한 스크롤을 테스트로 고정하고, 테스트끼리 서로 흔들지 않게 했습니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="t9-s4-e2e"><span>API·무한 스크롤 흐름 테스트</span></label></li>
