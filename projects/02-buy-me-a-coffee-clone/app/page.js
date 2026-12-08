@@ -7,7 +7,7 @@ export default async function Home() {
 
   return (
     <div className="card">
-      <h1>☕ Buy Me a Coffee</h1>
+      <h1>☕ 커피 한 잔</h1>
       <p className="muted">커피 한 잔 값으로 좋아하는 크리에이터를 응원하세요. 크리에이터라면 가입하고 내 후원 페이지를 만드세요.</p>
       {user ? (
         <p>
