@@ -515,6 +515,17 @@ docker --version
 docker compose version
 swapon --show</code></pre>
         </figure>
+        <div class="box help"><span class="box-title">⚠️ 서버 스크립트는 줄바꿈을 LF 로</span>
+          <p>Windows 는 줄 끝을 CRLF 로, 리눅스는 LF 로 씁니다. 아래 명령은 <strong>내 컴퓨터에 있는 파일 그대로</strong> 서버로 보내는데, 줄 끝이 CRLF 면 서버의 bash 가 <code>$'\r': command not found</code> 로 멈춥니다. 그래서 저장소 맨 위(<code>my-moa/</code>)에 아래 파일을 만들어 <code>.sh</code> 파일은 git 이 항상 LF 로 다루게 합니다.</p>
+          <figure class="code" data-src="../../.gitattributes" data-tag="week16-step3">
+            <figcaption><span class="label">.gitattributes (저장소 맨 위)</span></figcaption>
+            <pre><code># 리눅스 서버에서 실행하는 스크립트는 줄바꿈을 LF 로 (Windows 의 CRLF 면 bash 가 "$'\r': command not found" 로 멈춘다)
+*.sh text eol=lf</code></pre>
+          </figure>
+          <p>이미 만든 <code>deploy/ec2-setup.sh</code> 는 이 파일이 생기기 전 모습 그대로일 수 있어요. <code>file deploy/ec2-setup.sh</code> 결과에 <code>CRLF</code> 가 보이면 아래 명령으로 줄 끝을 LF 로 바꾼 뒤 보냅니다.</p>
+          <figure class="code cmd"><figcaption><span class="label">터미널 (Git Bash, 프로젝트 폴더)</span></figcaption><pre><code>file deploy/ec2-setup.sh
+sed -i 's/\r$//' deploy/ec2-setup.sh</code></pre></figure>
+        </div>
         <figure class="code cmd">
           <figcaption><span class="label">터미널 (Git Bash, 프로젝트 폴더) — 처음 접속하면 지문 저장을 묻는다 → yes</span></figcaption>
           <pre><code>ssh -i ~/.ssh/moa-ec2-key.pem ubuntu@탄력적IP 'bash -s' &lt; deploy/ec2-setup.sh</code></pre>
@@ -801,6 +812,11 @@ jobs:
           </figure>
         </details>
         <h3>GitHub 설정 (저장소 Settings)</h3>
+        <p>먼저 <code>ec2</code> 환경을 만듭니다: 저장소 <strong>Settings → Environments → New environment</strong> → 이름 <code>ec2</code>. 그 안에 아래 Secret 둘과 Variable 하나를 넣습니다. <code>EC2_BETTER_AUTH_SECRET</code> 의 새 무작위 글자는 6주차와 같은 명령으로 만듭니다.</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</code></pre>
+        </figure>
         <div class="table-wrap"><table>
           <thead><tr><th>어디에</th><th>이름</th><th>값</th></tr></thead>
           <tbody>
@@ -1006,7 +1022,10 @@ export function teardown(data) {
           <li><label><input type="checkbox" data-task="t16-c-instance"><span>EC2 → 인스턴스 → <code>moa-ec2</code> → <strong>인스턴스 종료(삭제)</strong> ("종료됨" 인스턴스가 1시간쯤 목록에 남는 건 정상 — 이미 삭제됐고 요금 없음)</span></label></li>
           <li><label><input type="checkbox" data-task="t16-c-eip"><span>탄력적 IP → <strong>릴리스</strong> (가장 잊기 쉬움 — 안 지우면 계속 과금)</span></label></li>
           <li><label><input type="checkbox" data-task="t16-c-rest"><span>볼륨 비었나 · 보안 그룹 <code>moa-ec2-sg</code> · 키 페어 <code>moa-ec2-key</code> 삭제 · 내 컴퓨터의 .pem 삭제</span></label></li>
+          <li><label><input type="checkbox" data-task="t16-c-snapshot"><span>EC2 → <strong>스냅샷</strong>, <strong>AMI</strong> → 만든 적이 없으면 비어 있다 (남아 있으면 삭제)</span></label></li>
           <li><label><input type="checkbox" data-task="t16-c-github"><span>GitHub: <code>EC2_ENABLED=false</code>, Environments → <code>ec2</code> 삭제 · Neon: <code>ec2</code> 브랜치 삭제</span></label></li>
+          <li><label><input type="checkbox" data-task="t16-c-packages"><span>(선택) GitHub <strong>Packages → <code>moa-app</code></strong> 이미지 삭제</span></label></li>
+          <li><label><input type="checkbox" data-task="t16-c-region"><span>다른 리전에 실수로 만든 것이 없나: 오른쪽 위 리전을 바꿔 가며 EC2 인스턴스 목록 확인 (또는 <strong>EC2 → 대시보드</strong>의 전체 리전 보기)</span></label></li>
           <li><label><input type="checkbox" data-task="t16-c-bill"><span><strong>다음 날</strong> Billing 에서 요금이 더 늘지 않는지 (작성자: 0)</span></label></li>
         </ul>
         <div class="box help"><span class="box-title">🆘 며칠 쉬었다가 이어서 하려면</span><p>지우지 말고: 보안 그룹 SSH 를 다시 <strong>내 IP</strong>로, <code>EC2_ENABLED=false</code>, 인스턴스는 <strong>중지</strong>(종료 아님). 다시 할 때 인스턴스 시작 → SSH 위치 무관 → <code>EC2_ENABLED=true</code>. 중지해도 고정 IP·디스크 요금은 나갑니다.</p></div>
