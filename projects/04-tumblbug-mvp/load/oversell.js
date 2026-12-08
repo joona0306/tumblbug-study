@@ -2,7 +2,7 @@
 //
 // 실행 (Docker 로 — k6 를 설치하지 않아도 된다):
 //   docker run --rm -i -e BASE_URL=http://host.docker.internal:3000 -e LOAD_TEST_SECRET=… grafana/k6:2.3.0 run - < load/oversell.js
-//   (EC2 에 할 때는 BASE_URL=https://3-34-218-244.sslip.io 처럼)
+//   (EC2 에 할 때는 BASE_URL=https://203-0-113-10.sslip.io 처럼)
 //
 // 순서: setup(준비 1번) → 가상 사용자(VU) 50명이 동시에 1번씩 승인 요청 → teardown(결과 확인 1번)
 import http from "k6/http";

@@ -137,7 +137,7 @@ ssh -i ~/.ssh/moa-ec2-key.pem ubuntu@탄력적IP 'bash -s' < deploy/ec2-setup.sh
 |---|---|---|
 | Secret | `EC2_SSH_KEY` | `.pem` 파일 내용 전체 (메모장으로 열어 `-----BEGIN` 부터 `END …-----` 까지) |
 | Secret | `EC2_BETTER_AUTH_SECRET` | 새 무작위 글자 — `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` (운영 값과 **다르게**) |
-| Variable | `EC2_HOST` | 탄력적 IP (예: `3.34.218.244`) |
+| Variable | `EC2_HOST` | 탄력적 IP (예: `203.0.113.10`) |
 
 저장소 **Settings → Secrets and variables → Actions → Variables** 에 `EC2_ENABLED` = `true`
 
