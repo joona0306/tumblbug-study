@@ -95,3 +95,13 @@ tumblbug-study/
 2. **막히면 "왜"부터 질문** — 코드만 복사하지 말고 "왜 이렇게 하는지" 교재의 💡 설명을 먼저 읽기
 3. **완료 기준(Definition of Done) 달성 전엔 다음 단계로 안 넘어가기** — 각 PLAN.md 하단 참고
 4. **매주 배운 것 3줄 요약** — 각 교재의 회고 양식에 기록
+
+## 라이선스
+
+| 무엇 | 라이선스 | 할 수 있는 것 |
+|---|---|---|
+| 코드 (`projects/`·`tools/` 안의 코드, 교재에 실린 코드 블록) | [MIT](LICENSE) | 내 프로젝트·포트폴리오에 복사·수정·배포할 수 있어요. 정답 코드를 상당 부분 가져다 쓴 저장소에는 [LICENSE](LICENSE)의 저작권 고지를 함께 두세요 |
+| 교재 글 (`docs/` 의 기획서·HTML 교재·양식, `README.md`·`ROADMAP.md`·`AGENTS.md`, `prompts/`) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.md) | 출처를 밝히면 비영리로 공유·수정할 수 있어요. 팔거나 유료 강의 자료로 쓸 수는 없어요 |
+| Next.js 기본 아이콘 (`projects/*/public/*.svg`, `projects/*/app/favicon.ico`) | [MIT](https://github.com/vercel/next.js/blob/canary/license.md) (create-next-app 템플릿) | 템플릿과 같은 조건 |
+
+교재가 레퍼런스로 삼은 서비스(Linktree·Buy Me a Coffee·당근마켓·텀블벅)의 이름과 상표는 각 회사의 것입니다. 이 교재는 그 서비스들과 관계가 없고, 학습자가 만드는 결과물에는 가상 이름(My Links·동네 마켓·모아 등)을 씁니다.

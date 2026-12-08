@@ -233,11 +233,16 @@ git push -u origin main</code></pre>
         <p>dev 브랜치는 기본 브랜치를 복사한 것이라 테스트 계정과 링크가 그대로 들어 있습니다. <a href="http://localhost:3000/dashboard">localhost:3000/dashboard</a>에 로그인이 그대로 되는지 확인하세요.</p>
 
         <h3>② 운영 DB의 테스트 데이터 지우기</h3>
-        <p>운영 DB는 실제 사용자만 쓰도록 깨끗하게 비웁니다. Neon → <strong>SQL Editor</strong>에서 위쪽 브랜치 선택이 <strong>기본 브랜치(production/main)</strong>인지 꼭 확인한 뒤 실행합니다.</p>
+        <p>운영 DB는 실제 사용자만 쓰도록 깨끗하게 비웁니다. Neon → <strong>SQL Editor</strong>에서 위쪽 브랜치 선택이 <strong>기본 브랜치(production/main)</strong>인지 꼭 확인한 뒤 실행합니다. 3주차 5단계에서 익힌 습관대로 <strong>먼저 같은 조건으로 SELECT</strong>를 해서 몇 줄이 지워질지 보고, 그 숫자가 내 테스트 계정 수와 맞을 때만 DELETE를 실행하세요.</p>
         <figure class="code">
-          <figcaption><span class="label">Neon SQL Editor (기본 브랜치에서)</span></figcaption>
+          <figcaption><span class="label">Neon SQL Editor (기본 브랜치에서) — 먼저 세어 보기</span></figcaption>
+          <pre><code>SELECT count(*) FROM "user";</code></pre>
+        </figure>
+        <figure class="code">
+          <figcaption><span class="label">Neon SQL Editor (기본 브랜치에서) — 숫자를 확인한 뒤 지우기</span></figcaption>
           <pre><code>DELETE FROM "user";</code></pre>
         </figure>
+        <div class="box help"><span class="box-title">⚠️ 브랜치를 잘못 골랐다면</span>DELETE에는 되돌리기 버튼이 없습니다. 다만 이 실습에서는 ①에서 만든 <strong>dev 브랜치</strong>가 지우기 전 데이터를 그대로 가진 복사본이고, 두 브랜치는 서로 영향을 주지 않습니다. 그래서 꼭 ①을 먼저 끝내고 ②를 합니다. 실수로 dev 브랜치에서 지웠다면 아직 데이터가 남아 있는 기본 브랜치를 부모로 ①처럼 브랜치를 다시 만들면 됩니다. 과거 시점으로 DB를 되살리는 방법은 4단계 15주차 "백업·복구 연습"에서 직접 해 봅니다.</div>
         <div class="box why"><span class="box-title">💡 user만 지웠는데 링크도 지워지나요?</span>네. 2주차 설계에서 session, account, link의 <code>user_id</code>에 <code>onDelete: "cascade"</code>를 걸었습니다. "주인이 사라지면 딸린 줄도 함께 삭제"라는 뜻이라, 사용자를 지우면 그 사람의 세션·비밀번호·링크가 한꺼번에 지워집니다.</div>
         <div class="box check"><span class="box-title">✅ 여기까지 됐는지 확인하는 법</span>
           <ul>
@@ -515,7 +520,7 @@ FROM "user";</code></pre>
           <li><strong>수정·배포</strong>: 그 한 가지만 고쳐서 commit + push</li>
           <li><strong>다시 측정</strong>: 새로 가입한 사람들로 며칠 뒤 SQL을 다시 실행해 비교</li>
         </ol>
-        <p>내 서비스의 실제 숫자와 관찰 기록으로 한 바퀴를 돌아보세요. 사람이 적어 숫자가 크게 의미 없더라도, <strong>이 순서로 생각하는 연습</strong>이 목표입니다. 고칠 것은 1주차 범위(포함 칸) 안에서 고르고, 범위 밖 요청(예: 테마 꾸미기)은 기획 문서의 "다음에 할 것"에 적어 두세요.</p>
+        <p>내 서비스의 실제 숫자와 관찰 기록으로 한 바퀴를 돌아보세요. 사람이 적어 숫자가 크게 의미 없더라도, <strong>이 순서로 생각하는 연습</strong>이 목표입니다. 고칠 것은 1주차 범위(포함 칸) 안에서 고르고, 범위 밖 요청(예: 테마 꾸미기)은 1주차 기획 문서(<code>my-links-plan/기획.md</code>) 맨 아래에 <code>## 다음에 할 것</code> 제목을 새로 만들어 적어 두세요.</p>
         <figure class="code cmd">
           <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
           <pre><code>git add .
@@ -541,6 +546,7 @@ git push</code></pre>
 
     <h2 id="done">1단계 완료 기준 점검</h2>
     <p>모두 체크되면 1단계 완주입니다. 하나라도 안 되면 해당 주차로 돌아가 확인하세요.</p>
+    <div class="box check"><span class="box-title">✅ 운영 주소에서 한 번 더</span>"4번째 링크 막힘"과 "남의 링크 수정/삭제 막힘"은 3주차 2단계에서 내 컴퓨터로 확인했습니다. 완료 기준은 <strong>운영 주소</strong>(<code>https://내주소.vercel.app</code>)에서 같은 실험을 다시 해서 체크하세요. 두 탭 실험과 🧪 도전 절차를 그대로 따르되, 다른 계정의 링크 <code>id</code>는 Neon Tables에서 브랜치를 <strong>기본 브랜치</strong>로 두고 확인합니다.</div>
     <ul class="checklist">
       <li><label><input type="checkbox" data-task="dod-url"><span>실제 URL로 배포되어 외부(휴대폰 데이터)에서 접속된다</span></label></li>
       <li><label><input type="checkbox" data-task="dod-flow"><span>회원가입 → 로그인 → 링크 3개 등록 → 공개 페이지에서 정상 노출</span></label></li>

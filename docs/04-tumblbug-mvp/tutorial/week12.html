@@ -314,6 +314,7 @@ export function LikeButton({
   );
 }</code></pre>
         </figure>
+        <p class="muted">위 ToastProvider 코드는 이 주의 4·5단계에서 고친 뒤의 모습입니다. 지금 그대로 만들어도 되고, 무엇을 왜 고쳤는지는 <a href="#step-4">4단계</a> 🆘에서 설명합니다.</p>
         <div class="box why"><span class="box-title">💡 왜 토스트는 Zustand 가 아니라 Context?</span>토스트는 "값"이라기보다 앱 전체가 쓰는 <strong>도구</strong>(<code>show("…")</code>)입니다. 저장·복원도 필요 없고 자주 바뀌지도 않습니다. 이럴 때는 React 에 들어 있는 Context 로 충분합니다 — 도구는 필요한 만큼만.</div>
         <figure class="code" data-src="components/providers/ToastProvider.tsx" data-tag="tumblbug-week12-step5">
           <figcaption><span class="label">components/providers/ToastProvider.tsx (4·5단계에서 고친 뒤의 모습)</span></figcaption>
@@ -374,7 +375,7 @@ export function useToast(): ToastApi {
         </figure>
         <div class="box check"><span class="box-title">✅ 확인하는 법</span>
           <ul>
-            <li>예시 계정으로 로그인 → 목록 카드의 하트를 누르면 <strong>즉시</strong> 채워지고, 헤더의 ♡ 숫자도 함께 +1</li>
+            <li>예시 계정으로 로그인 → 목록 카드의 하트를 누르면 <strong>즉시</strong> 채워진다. 헤더의 ♡ 숫자가 함께 +1 되는 것은 <a href="#step-5">5단계</a>에서 <code>HeaderLikes</code> 를 만든 뒤에 확인합니다</li>
             <li>상세로 가면 하트가 채워져 있고 찜 개수도 맞다 (새로 가져오지 않았는데도)</li>
             <li>로그아웃 상태에서 하트 → 로그인 화면으로, 로그인하면 원래 화면으로</li>
           </ul>
@@ -559,7 +560,9 @@ export function RecentFundings({ projectId, initial }: { projectId: number; init
           <p>새 후원이 1건인데 "새 후원 1건" 토스트가 여러 번 떴습니다. 원인: 토스트를 띄우면 ToastProvider 가 다시 그려지고, 그때 <code>value={{ show }}</code> 가 <strong>매번 새 객체</strong>가 되어 <code>useToast()</code> 값이 "바뀐 것"으로 보입니다. 그 값을 의존성에 넣은 <code>useEffect</code> 가 다시 돌아 토스트를 또 띄우는 거죠.</p>
           <p>해결: <code>const api = useMemo(() =&gt; ({ show }), [show])</code> — 값 객체를 한 번만 만들어서 계속 같은 객체를 넘깁니다 (2단계 ToastProvider 코드의 주석).</p>
         </div>
-        <div class="box check"><span class="box-title">✅ 확인하는 법</span>창작자 계정(<code>ohneul_workshop@seed.moa.test</code>)으로 스튜디오를 열어 두고, 다른 브라우저에서 그 프로젝트에 테스트 결제 → 15초 안에 목록에 나타나고 토스트가 <strong>한 번</strong></div>
+        <div class="box check"><span class="box-title">✅ 확인하는 법</span>창작자 계정(<code>ohneul_workshop@seed.moa.test</code>)으로 스튜디오를 열어 두고, 다른 브라우저에서 그 프로젝트에 테스트 결제 → 15초 안에 목록에 나타나고 토스트가 <strong>한 번</strong>
+          <p>테스트 결제는 <strong>예시 후원자 계정</strong>(예: <code>supporter_kim@seed.moa.test</code> / <code>moa-dev-1234</code>)으로 하세요. 이 결제는 개발 DB 에 "결제 완료" 후원으로 남는데, 예시 계정의 후원은 나중에 <code>npm run db:seed</code> 를 다시 실행할 때 예시 데이터와 함께 지워지고 새로 채워집니다.</p>
+        </div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>같은 TanStack Query 로 "주기적으로 다시 가져오기"를 붙였습니다. 서버가 알려 주는(푸시) 기술 없이도, 작은 서비스에서는 이 정도로 충분합니다.</div>
         <div class="quiz"><span class="box-title">🤔 스스로 확인</span>
           <details><summary>새 후원을 "후원 번호"가 아니라 "결제 완료 시각"으로 판단하는 이유는?</summary><p>먼저 만든 후원(결제 대기)이 결제창에 오래 머물다 나중에 결제될 수 있습니다. 번호가 작아도 "새로 결제된" 후원이에요.</p></details>

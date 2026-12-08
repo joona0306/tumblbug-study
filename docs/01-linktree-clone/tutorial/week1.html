@@ -267,6 +267,7 @@ SNS 프로필에는 링크를 하나만 넣을 수 있다.
 | 흐린 글자 | #6b6b6b | #a0a0a6 | --muted |
 | 테두리 | #e2e2e5 | #2e2e33 | --border |
 | 메인(버튼·링크) | #2f6fed | #5b8cff | --primary |
+| 버튼 글자(메인 색 위) | #ffffff | #0b0b0c | --primary-text |
 | 위험(에러·삭제) | #d33a3a | #ff6b6b | --danger |
 
 - 글꼴: 시스템 글꼴 (기기마다 가장 잘 읽히는 기본 글꼴, 따로 내려받지 않아 빠름)
@@ -286,7 +287,7 @@ SNS 프로필에는 링크를 하나만 넣을 수 있다.
             </tbody>
           </table>
         </div>
-        <div class="box why"><span class="box-title">💡 4.55는 아슬아슬해요</span>흰 글씨 + 파란 버튼 조합은 기준(4.5)을 겨우 넘습니다. 메인 색을 지금보다 <strong>밝은</strong> 파랑이나 노랑·민트처럼 밝은 색으로 바꾸면 흰 글씨가 기준 미달이 됩니다. 그럴 때는 버튼 글자를 검정 계열로 바꾸세요. 눈이 불편한 사람, 햇빛 아래 휴대폰을 보는 사람 모두를 위한 기준입니다.</div>
+        <div class="box why"><span class="box-title">💡 4.55는 아슬아슬해요</span>흰 글씨 + 파란 버튼 조합은 기준(4.5)을 겨우 넘습니다. 메인 색을 지금보다 <strong>밝은</strong> 파랑이나 노랑·민트처럼 밝은 색으로 바꾸면 흰 글씨가 기준 미달이 됩니다. 그럴 때는 버튼 글자(<code>--primary-text</code>)를 검정 계열로 바꾸세요. 다크 모드 기본값이 이미 그렇게 되어 있어요. 눈이 불편한 사람, 햇빛 아래 휴대폰을 보는 사람 모두를 위한 기준입니다.</div>
         <div class="box term"><span class="box-title">📖 용어 풀이</span><strong>디자인 토큰</strong>: 색, 간격, 모서리처럼 디자인 결정을 이름 붙인 값으로 정리한 것. 위 표의 <code>--primary</code> 같은 CSS 변수가 바로 디자인 토큰입니다. 결정을 한 곳에 모아두면 나중에 색을 바꿀 때 한 줄만 고치면 됩니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="w1-moodboard"><span>무드보드: 좋았던 화면 3장과 이유 정리</span></label></li>

@@ -80,7 +80,7 @@
 <p class="flow-note">1~3단계의 Neon 전용 HTTP 드라이버 대신 표준 드라이버를 쓰는 이유가 바로 이 그림 — ADR-005</p>
         </div>
         <p><strong>ADR</strong>(결정 기록) = "무엇을 골랐고, 무엇을 버렸고, 왜"를 짧게 남긴 글. 나중의 나(또는 동료)가 "왜 이렇게 했지?"를 알 수 있게 합니다.</p>
-        <figure class="code" data-src="docs/adr/005-db-driver.md" data-tag="tumblbug-week6-step1">
+        <figure class="code" data-src="docs/adr/005-db-driver.md" data-tag="tumblbug-week8-step1">
           <figcaption><span class="label">docs/adr/005-db-driver.md</span></figcaption>
           <pre><code># ADR-005: DB 드라이버를 무엇으로 할까
 - 상태: 결정
@@ -106,7 +106,7 @@
 
 ## 결과
 - DB 주소의 `sslmode=require` → `sslmode=verify-full` 로 바꾼다 (`pg` 8.20+ 보안 경고. 인증서까지 확인하는 가장 엄격한 모드)
-- 미들웨어(Edge)에서는 DB에 직접 붙지 않는다 (쿠키만 확인) — Edge에서는 TCP 연결을 못 쓰기 때문
+- proxy.ts(Next.js 16, 옛 미들웨어)는 Node.js에서 돌아 DB에 붙을 수는 있지만, 공식 권장대로 가볍게 쿠키만 확인하고 DB 확인은 페이지·서버 액션(requireUser)에서 한다 (7주차)
 - 1~3단계와 드라이버가 달라진 이유를 교재에서 설명한다</code></pre>
         </figure>
         <figure class="code" data-src="db/index.ts" data-tag="tumblbug-week6-step1">
@@ -134,7 +134,42 @@ export type Db = typeof db;</code></pre>
           <pre><code>npm i drizzle-orm@0.45.3 pg@8.23.0 better-auth@1.7.6
 npm i -D drizzle-kit@0.31.11 @types/pg@8.23.1 tsx@4.23.15</code></pre>
         </figure>
-        <p>Neon 에서 <code>tumblbug_dev</code> DB 를 만들고, Connect 화면에서 <strong>Connection pooling</strong> 을 켠 주소를 복사해 <code>.env.local</code> 의 <code>DATABASE_URL</code> 에 넣습니다. 이때 주소 끝의 <code>sslmode=require</code> 를 <code>sslmode=verify-full</code> 로 바꿉니다.</p>
+        <h3>개발 DB <code>tumblbug_dev</code> 만들기</h3>
+        <ol>
+          <li>Neon 에서 4단계용 프로젝트를 <strong>새로</strong> 만듭니다 (<a href="../../01-linktree-clone/tutorial/week2.html#step-2">1단계 2주차 2단계</a>와 같은 방법, 이름 예: <code>moa-dev</code>, Region: <strong>AWS Asia Pacific (Singapore)</strong>)</li>
+          <li>만든 프로젝트의 기본 브랜치에서 왼쪽 <strong>Databases</strong> → <strong>Add database</strong> → 이름 <code>tumblbug_dev</code>, owner 는 기본(<code>neondb_owner</code>) 그대로 → <strong>Create</strong></li>
+          <li><strong>Connect</strong> 화면에서 Database 를 <code>tumblbug_dev</code> 로 고르고 <strong>Connection pooling</strong> 을 켠 주소를 복사해 <code>.env.local</code> 의 <code>DATABASE_URL</code> 에 넣습니다. 이때 주소 끝의 <code>sslmode=require</code> 를 <code>sslmode=verify-full</code> 로 바꿉니다.</li>
+        </ol>
+        <div class="box why"><span class="box-title">💡 DB 이름은 꼭 tumblbug_dev 로</span>4단계 시드 스크립트(6주차 4단계)는 DB 이름이 <code>_dev</code> 나 <code>_test</code> 로 끝날 때만 실행돼서, 운영 DB 에 예시 데이터를 넣는 사고를 막습니다. 14주차 PR 미리보기 DB 도 이 이름을 씁니다. 화면 메뉴 이름은 Neon 업데이트로 바뀔 수 있어요.</div>
+        <h3>로그인 비밀키 넣기</h3>
+        <p>오늘부터 환경 변수 검사(<code>lib/env.ts</code>)가 <code>BETTER_AUTH_SECRET</code>(32자 이상)도 꼭 있어야 한다고 봅니다. 없으면 <code>drizzle-kit</code> 명령부터 멈춰요. 아래 명령으로 무작위 글자를 만들어 <code>.env.local</code> 에 넣습니다.</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</code></pre>
+        </figure>
+        <figure class="code">
+          <figcaption><span class="label">.env.local 에 더할 줄 (값은 내 것으로)</span></figcaption>
+          <pre><code>BETTER_AUTH_SECRET=위 명령이 출력한 글자
+BETTER_AUTH_URL=http://localhost:3000</code></pre>
+        </figure>
+        <h3>인증 표 설계도 만들기 (Better Auth CLI)</h3>
+        <p>로그인 설정 파일 <code>lib/auth.ts</code> 는 <a href="week7.html#step-1">7주차 1단계</a>에 보여 주는 코드를 지금 그대로 만듭니다 (화면은 7주차에 만들고, 오늘은 표를 만들기 위한 설정만). 이 파일은 <code>@/db/schema</code> 를 불러오는데 아직 그 파일이 없으니, <a href="../../01-linktree-clone/tutorial/week2.html#step-3">1단계 2주차 3단계</a>처럼 <code>db/schema.ts</code> 에 <code>export {};</code> 한 줄만 임시로 두고 Better Auth CLI 로 <code>db/auth-schema.ts</code> 를 만듭니다. (빨간 <code>ERROR [Better Auth]: Drizzle schema mismatch</code> 가 나오면 1단계 때와 같은 경우예요)</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>npx auth@1.7.6 generate --config lib/auth.ts --output db/auth-schema.ts --yes</code></pre>
+        </figure>
+        <p><code>db/auth-schema.ts</code> 가 생겼으면 <code>db/schema.ts</code> 를 아래로 바꾸고, 마이그레이션을 만들어 개발 DB 에 적용합니다.</p>
+        <figure class="code" data-src="db/schema.ts" data-tag="tumblbug-week6-step1">
+          <figcaption><span class="label">db/schema.ts</span></figcaption>
+          <pre><code>// 표 설계도 (물리 ERD를 코드로).
+// 로그인에 필요한 표(user, session, account, verification)는 Better Auth CLI가 만든 auth-schema.ts 에 있다.
+export * from "./auth-schema";</code></pre>
+        </figure>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>npx drizzle-kit generate --name auth_tables
+npm run db:migrate</code></pre>
+        </figure>
         <figure class="code" data-src=".github/workflows/ci.yml" data-tag="tumblbug-week6-step1" data-lines="15-36">
           <figcaption><span class="label">.github/workflows/ci.yml (테스트용 DB 부분)</span></figcaption>
           <pre><code>    # 테스트 전용 PostgreSQL을 Docker 컨테이너로 잠깐 띄운다 (6주차).
@@ -188,7 +223,7 @@ npm i -D drizzle-kit@0.31.11 @types/pg@8.23.1 tsx@4.23.15</code></pre>
 </div>
 <p class="flow-note">찜(사용자 N : M 프로젝트)은 연결 표 project_like 가 된다 — 두 칸을 합친 것이 기본 키라 같은 프로젝트를 두 번 찜할 수 없다.</p>
         </div>
-        <p>템플릿 <code>07-data-model.md</code> ③ 의 물리 ERD 를 Drizzle 표 설계도로 옮깁니다. 핵심인 리워드 표부터:</p>
+        <p>템플릿 <a href="../templates/07-data-model.md">templates/07-data-model.md</a> ③ 의 물리 ERD 를 Drizzle 표 설계도로 옮깁니다. 핵심인 리워드 표부터:</p>
         <figure class="code" data-src="db/schema.ts" data-tag="tumblbug-week6-step2" data-lines="63-88">
           <figcaption><span class="label">db/schema.ts (reward)</span></figcaption>
           <pre><code>// 리워드: 프로젝트 1 : N 리워드
@@ -364,7 +399,7 @@ if (!/_(dev|test)$/.test(dbName)) {
           <pre><code>npm run db:seed</code></pre>
         </figure>
         <div class="box why"><span class="box-title">💡 왜 DB 이름을 검사하나요?</span>시드는 예시 데이터를 <strong>지우고 다시</strong> 넣습니다. 실수로 운영 DB 주소가 들어 있으면 운영 데이터를 지울 수 있어요. 그래서 이름이 <code>_dev</code>·<code>_test</code> 로 끝나는 DB 에서만 돕니다.</div>
-        <div class="box check"><span class="box-title">✅ 확인하는 법</span>홈에 예시 프로젝트 8개, 예시 계정(비밀번호 <code>moa-dev-1234</code>)으로 로그인 가능 (7주차부터)</div>
+        <div class="box check"><span class="box-title">✅ 확인하는 법</span>터미널 마지막 줄에 <code>[seed] 완료</code>, Neon → Tables → <code>project</code> 표에 예시 프로젝트 8줄. 아직 홈은 5주차의 임시 화면이라 카드로는 안 보입니다 (홈에 카드 8개가 보이는 것은 8주차 4단계부터). 예시 계정(비밀번호 <code>moa-dev-1234</code>) 로그인은 7주차부터 확인할 수 있어요.</div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>화면을 만들기 전에 "보여 줄 데이터"를 준비했습니다. 여러 번 실행해도 같은 결과가 나옵니다.</div>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="t6-s4-seed"><span>npm run db:seed</span></label></li>
@@ -438,6 +473,12 @@ export async function getProjectStats(db: Db, projectIds: number[]): Promise&lt;
 }</code></pre>
         </figure>
         <div class="box help"><span class="box-title">⚠️ 시간대 함정 (작성자가 실제로 겪음)</span>DB 서버는 <strong>UTC</strong>, 사용자는 <strong>한국 시간(UTC+9)</strong>. 시각 칸을 시간대 없는 <code>timestamp</code> 로 두면 "오늘 후원"이 9시간 어긋납니다. 그래서 모든 시각 칸을 <code>timestamptz</code>(시간대 포함)로 바꾸고(마이그레이션 0002), 날짜별 통계는 <code>Asia/Seoul</code> 기준으로 셉니다.</div>
+        <p><code>db/schema.ts</code> 의 시각 칸을 <code>timestamp("…", { withTimezone: true })</code> 로 바꿨다면, 마이그레이션을 만들어 개발 DB 에 적용합니다.</p>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash)</span></figcaption>
+          <pre><code>npx drizzle-kit generate --name timestamptz
+npm run db:migrate</code></pre>
+        </figure>
         <div class="box why"><span class="box-title">💡 왜 SQL 을 먼저 손으로 쓰나요?</span>Drizzle 은 SQL 을 대신 만들어 줄 뿐입니다. SQL 을 모르면 느린 쿼리나 틀린 집계를 알아볼 수 없어요. <code>LEFT JOIN</code>(0건도 빠지지 않게), <code>FILTER</code>(결제 완료만), <code>HAVING</code>(집계 결과로 거르기)을 직접 써 봅니다.</div>
         <div class="box check"><span class="box-title">✅ 확인하는 법</span><code>npm test</code> → stats 테스트 (결제 완료만, 같은 후원자는 한 명, 0건도 0)</div>
         <div class="box recap"><span class="box-title">🔁 방금 무슨 일이 일어났나</span>SQL 로 먼저 답을 확인하고, 같은 계산을 코드로 옮겨 테스트로 고정했습니다.</div>
@@ -485,12 +526,21 @@ select coalesce(sum(amount), 0)
 from funding
 where project_id = (select max(id) from project) and status = 'paid';</code></pre>
         </figure>
+        <p>순서가 중요합니다. 인덱스를 먼저 넣으면 "전" 숫자를 잴 수 없어요. (<code>sql/week6-bulk.sql</code>·<code>sql/week6-bulk-cleanup.sql</code>·<code>scripts/run-sql.mts</code> 와 <code>db:sql</code> 명령 줄은 정답 태그 <code>tumblbug-week6-step6</code> 에 있습니다)</p>
+        <ol>
+          <li>예시 계정이 있어야 대량 데이터가 들어갑니다 — 4단계의 <code>npm run db:seed</code> 를 한 상태인지 확인</li>
+          <li>대량 데이터 넣기: <code>npm run db:sql -- sql/week6-bulk.sql</code></li>
+          <li><strong>인덱스 전</strong> 측정: 아래 명령으로 <code>week6-explain.sql</code> 을 실행하고 ①·②의 계획 이름(Seq Scan 등)과 시간을 적어 둔다</li>
+          <li><code>db/schema.ts</code> 에 아래 인덱스 <strong>두 개</strong>를 더하고 마이그레이션: <code>npx drizzle-kit generate --name list_and_stats_indexes</code> → <code>npm run db:migrate</code></li>
+          <li><strong>인덱스 후</strong> 측정: 같은 명령을 다시 실행해 3번과 비교</li>
+          <li>정리: <code>npm run db:sql -- sql/week6-bulk-cleanup.sql</code> (대량 데이터만 지우고 인덱스는 그대로 둔다)</li>
+        </ol>
         <figure class="code cmd">
           <figcaption><span class="label">터미널</span></figcaption>
           <pre><code>npm run db:sql -- sql/week6-explain.sql</code></pre>
         </figure>
         <figure class="code" data-src="db/schema.ts" data-tag="tumblbug-week6-step6" data-lines="56-62">
-          <figcaption><span class="label">db/schema.ts (추가한 인덱스)</span></figcaption>
+          <figcaption><span class="label">db/schema.ts (추가한 인덱스 ① — project 표 아래쪽)</span></figcaption>
           <pre><code>  (t) =&gt; [
     index("project_creator_idx").on(t.creatorId),
     // 목록: "모금 중인 것만, 마감 임박순" — 거르는 칸(status)을 앞에, 정렬하는 칸(deadline)을 뒤에 (6주차 6단계)
@@ -498,6 +548,11 @@ where project_id = (select max(id) from project) and status = 'paid';</code></pr
     check("project_category_check", sql`${t.category} in (${inList(CATEGORY_VALUES)})`),
     check("project_status_check", sql`${t.status} in (${inList(PROJECT_STATUSES)})`),
     check("project_goal_check", sql`${t.goalAmount} between 10000 and 100000000`),</code></pre>
+        </figure>
+        <figure class="code" data-src="db/schema.ts" data-tag="tumblbug-week6-step6" data-lines="123-124">
+          <figcaption><span class="label">db/schema.ts (추가한 인덱스 ② — funding 표 아래쪽)</span></figcaption>
+          <pre><code>    // 모인 금액·후원자 수: "이 프로젝트의 결제 완료 후원" — 가장 자주 쓰는 조건 (6주차 6단계)
+    index("funding_project_status_idx").on(t.projectId, t.status),</code></pre>
         </figure>
         <div class="table-wrap"><table><thead><tr><th>쿼리</th><th>인덱스 전</th><th>인덱스 후</th></tr></thead><tbody><tr><td>① 목록: 모금 중, 마감 임박순 20개</td><td>Seq Scan · <strong>12.146ms</strong> · 514 블록</td><td>Index Scan · <strong>0.103ms</strong> · 22 블록 (약 118배)</td></tr><tr><td>② 상세: 한 프로젝트의 모인 금액</td><td>Parallel Seq Scan · <strong>40.930ms</strong> · 5,097 블록</td><td>Bitmap Index Scan · <strong>0.159ms</strong> · 22 블록 (약 257배)</td></tr></tbody></table></div>
         <p class="muted">작성자 측정 [실제]: 2026-09-26, Neon PostgreSQL 18.6 — <code>docs/explain.md</code></p>

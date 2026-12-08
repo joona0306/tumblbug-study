@@ -108,7 +108,10 @@
       "t16-c-instance",
       "t16-c-eip",
       "t16-c-rest",
+      "t16-c-snapshot",
       "t16-c-github",
+      "t16-c-packages",
+      "t16-c-region",
       "t16-c-bill",
       "t16-retro"
     ],

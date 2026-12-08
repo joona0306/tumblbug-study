@@ -150,11 +150,11 @@ npm run db:migrate</code></pre>
           </svg>
           <figcaption>이름 앞에 NEXT_PUBLIC_ 를 붙이는 순간 "공개해도 되는 값"이 된다. 시크릿 키에는 절대 붙이지 않는다.</figcaption>
         </figure>
-        <p><code>.env.local</code>에 두 줄을 추가합니다. 아래 값은 토스페이먼츠 문서에 <strong>누구나 쓰라고 공개된 테스트 키</strong>입니다. 개발자센터에 가입했다면 <strong>[API 키]</strong> 메뉴의 <strong>결제위젯 연동 키</strong>(<code>test_gck_</code>, <code>test_gsk_</code>로 시작)로 바꿔도 됩니다.</p>
+        <p>테스트 키는 <strong>토스페이먼츠 개발자센터</strong>(<a href="https://developers.tosspayments.com">developers.tosspayments.com</a>)에서 받습니다. 가입·로그인한 뒤 <strong>[API 키]</strong> 메뉴의 <strong>결제위젯 연동 키</strong> 두 개(클라이언트 키 <code>test_gck_</code>…, 시크릿 키 <code>test_gsk_</code>…)를 복사해 <code>.env.local</code>에 두 줄을 추가합니다. 전자결제를 신청하기 전에는 이 화면에 "문서 예제와 같은 테스트 연동 키"(<code>test_gck_docs_</code>…)가 보이는데, 테스트 결제에는 그 키를 그대로 써도 됩니다. 화면 메뉴 이름은 바뀔 수 있으니 다르면 토스페이먼츠 공식 문서의 "API 키" 안내를 보세요.</p>
         <figure class="code">
           <figcaption><span class="label">.env.local (추가)</span></figcaption>
-          <pre><code>NEXT_PUBLIC_TOSS_CLIENT_KEY=test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm
-TOSS_SECRET_KEY=test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6</code></pre>
+          <pre><code>NEXT_PUBLIC_TOSS_CLIENT_KEY=여기에_클라이언트_키(test_gck_로_시작)
+TOSS_SECRET_KEY=여기에_시크릿_키(test_gsk_로_시작)</code></pre>
         </figure>
         <div class="box help"><span class="box-title">🆘 키는 짝이 맞아야 해요</span><p>결제위젯은 <strong>결제위젯 연동 키</strong>(<code>gck</code>/<code>gsk</code>)를 씁니다. 개발자센터의 "API 개별 연동 키"(<code>ck</code>/<code>sk</code>)를 넣으면 위젯이 제대로 동작하지 않아요. 또 클라이언트 키와 시크릿 키는 <strong>같은 종류·같은 계정</strong>의 짝이어야 승인이 됩니다.</p></div>
 
@@ -661,6 +661,7 @@ function Result({ title, message, order }) {
             <li>주소창에 <code>http://localhost:3000/support/success?paymentKey=test&amp;orderId=복사한값&amp;amount=100</code> 입력</li>
             <li>→ <strong>"결제 금액이 올바르지 않아요"</strong>, 그 줄은 <code>failed</code> / <code>AMOUNT_MISMATCH</code>. 터미널에는 <code>[결제] 금액 불일치 … 요청=100 기록=3000</code> 로그가 찍힌다</li>
           </ol>
+          <p>4단계를 마친 뒤에는 결제창을 닫는 순간 그 줄이 <code>failed</code> / <code>USER_CANCEL</code>로 바뀌어서 이 순서로는 다시 해볼 수 없어요. 그때는 <strong>결제창을 띄운 채로 두고</strong>, 다른 탭에서 Neon의 pending 줄 <code>order_id</code>를 복사해 또 다른 탭 주소창에 위 주소를 넣습니다.</p>
         </div>
         <div class="box help"><span class="box-title">🆘 막혔을 때</span>
           <details><summary>"결제를 승인하지 못했어요" + 인증 관련 메시지</summary><p><code>TOSS_SECRET_KEY</code>가 클라이언트 키와 짝이 맞는지(둘 다 문서용, 또는 둘 다 내 결제위젯 연동 키) 확인하고 서버를 다시 켜세요.</p></details>

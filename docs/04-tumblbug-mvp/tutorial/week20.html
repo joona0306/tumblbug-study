@@ -71,7 +71,7 @@
       <div class="step-body">
         <div class="box why"><span class="box-title">💡 왜 재는가</span>"접근성을 신경 썼다"는 말은 증거가 안 됩니다. Lighthouse 는 화면 낭독기·키보드 사용자에게 문제가 될 곳을 찾아 줍니다.</div>
         <figure class="code cmd">
-          <figcaption><span class="label">터미널 — Lighthouse (컴퓨터에 Chrome 이 있으면 그대로 된다. 없으면 Chrome DevTools → Lighthouse 탭에서 같은 검사)</span></figcaption>
+          <figcaption><span class="label">터미널 (Git Bash) — Lighthouse (컴퓨터에 Chrome 이 있으면 그대로 된다. 없으면 Chrome DevTools → Lighthouse 탭에서 같은 검사)</span></figcaption>
           <pre><code>npx -y lighthouse@13.5.0 https://운영주소/projects --only-categories=accessibility --form-factor=mobile --view</code></pre>
         </figure>
         <div class="box check"><span class="box-title">✅ 작성자 기록 [실제]</span>
@@ -357,12 +357,27 @@ await pool.end();</code></pre>
           </figure>
         </details>
         <figure class="code cmd">
-          <figcaption><span class="label">터미널 — 먼저 세기만, 숫자가 맞으면 DB 이름을 한 번 더 적어서</span></figcaption>
+          <figcaption><span class="label">터미널 (Git Bash — 명령 앞에 <code>DATABASE_URL="…"</code> 를 붙이는 이 모양은 PowerShell·명령 프롬프트에서는 안 됩니다) — 먼저 세기만, 숫자가 맞으면 DB 이름을 한 번 더 적어서</span></figcaption>
           <pre><code>DATABASE_URL="지울 DB 주소" npm run ops:end
 DATABASE_URL="지울 DB 주소" npm run ops:end -- --confirm=DB이름</code></pre>
         </figure>
         <div class="box check"><span class="box-title">✅ 작성자 확인 [실제] — 연습용 Docker DB 에서</span>틀린 DB 이름: 아무것도 안 지움 / 맞는 이름: 계정 135개 → <strong>관리자 1개</strong>, 프로젝트·후원·퍼널 0, 관리자 로그인 정보는 남음</div>
         <div class="box why"><span class="box-title">💡 공용 개발 DB 에서 시험하지 않은 이유</span>"전부 지우기"는 다른 테스트가 쓰는 데이터까지 지웁니다. 지워도 되는 연습용 DB(Docker compose, 16주차)에서 실제로 돌려 봤습니다.</div>
+        <div class="box help"><span class="box-title">⚠️ 어느 DB 를 가리키는지 먼저 확인</span>
+          <ul>
+            <li>앞에 <code>DATABASE_URL="…"</code> 를 붙이지 않으면 스크립트는 <code>.env.local</code> 의 <strong>개발 DB</strong>(<code>tumblbug_dev</code>)를 셉니다. 기본은 세기만이라 바로 지워지지는 않지만, 그때 출력된 이름(<code>tumblbug_dev</code>)을 <code>--confirm</code> 에 적으면 <strong>개발 DB 가 지워집니다</strong>.</li>
+            <li>세기 결과 첫 줄 <code>🧹 운영 종료 — DB: 이름 (호스트…)</code> 가 지우려는 DB 인지 확인한 뒤에만 <code>--confirm</code> 을 붙입니다.</li>
+            <li>운영 DB 주소는 비밀번호가 든 값입니다. 명령 앞에 잠깐 붙여 쓰고, <code>.env.local</code> 같은 파일·채팅·스크린샷에 남기지 마세요.</li>
+          </ul>
+        </div>
+        <h3>(강의 뒤) 실제 운영을 끝낼 때의 순서</h3>
+        <ol>
+          <li><strong>백업 브랜치</strong>: 운영 Neon 프로젝트에서 <a href="week15.html#step-6">15주차 6단계</a>처럼 Branches → New Branch 로 <strong>지금 시점</strong>의 복사본 브랜치를 하나 만들어 둔다 (되돌릴 수 없는 삭제 전의 안전장치 — 이 브랜치도 약속한 기간이 지나면 지운다)</li>
+          <li><strong>세기</strong>: <code>DATABASE_URL="운영 DB 주소" npm run ops:end</code> → DB 이름과 숫자 확인</li>
+          <li><strong>삭제</strong>: 같은 명령에 <code>-- --confirm=그 DB 이름</code></li>
+          <li><strong>사진</strong>: <code>BLOB_READ_WRITE_TOKEN</code> 이 없어 건너뛰었다는 안내가 나오면 Vercel → Storage → Blob 에서 직접 지운다</li>
+          <li><strong>설문</strong>: 설문지 응답도 정리한다</li>
+        </ol>
         <div class="quiz"><span class="box-title">🤔 스스로 확인</span>
           <details><summary>"세기만"을 기본으로 하고 <code>--confirm</code> 에 DB 이름을 적게 한 이유는?</summary><p>되돌릴 수 없는 삭제를 실수로 하지 않게. 먼저 무엇이 지워질지 보고, 엉뚱한 DB(예: 개발 DB)를 가리키고 있으면 이름이 달라서 멈춥니다.</p></details>
           <details><summary>한 트랜잭션으로 지우는 이유는?</summary><p>중간에 실패하면 아무것도 지워지지 않아서, 반쯤 지워진 어중간한 상태가 남지 않습니다.</p></details>

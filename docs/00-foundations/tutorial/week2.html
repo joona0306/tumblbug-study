@@ -472,6 +472,10 @@ git log --oneline</code></pre>
           <li><a href="https://github.com/new">github.com/new</a>에서 새 저장소: 이름 <code>about-me</code>, <strong>Public</strong>, README 등 추가 옵션은 모두 체크하지 않음 → Create repository</li>
           <li>화면에 나오는 주소(<code>https://github.com/내아이디/about-me.git</code>)를 복사</li>
         </ol>
+        <div class="box why"><span class="box-title">💡 (선택) 커밋 이메일 감추기</span>
+          <p>1주차에 <code>git config</code>로 넣은 이메일은 Public 저장소에서 누구나 볼 수 있습니다. 감추려면 GitHub 오른쪽 위 내 사진 → <strong>Settings</strong> → <strong>Emails</strong>에서 <strong>Keep my email addresses private</strong>를 켜고, 그 화면에 보이는 <code>숫자+아이디@users.noreply.github.com</code> 모양의 주소로 다시 등록하세요. 그다음 커밋부터 이 주소가 들어갑니다. 이미 만든 커밋에는 원래 이메일이 남아 있어요. (메뉴 이름은 GitHub 화면이 바뀌면 달라질 수 있어요)</p>
+          <figure class="code cmd"><figcaption><span class="label">터미널 (Git Bash) — 주소는 Emails 화면에 보이는 내 것으로</span></figcaption><pre><code>git config --global user.email "숫자+아이디@users.noreply.github.com"</code></pre></figure>
+        </div>
         <figure class="code cmd">
           <figcaption><span class="label">터미널 (Git Bash) — 주소는 내 것으로</span></figcaption>
           <pre><code>git remote add origin https://github.com/내아이디/about-me.git

@@ -623,6 +623,20 @@ export default function ProjectsLoading() {
   );
 }</code></pre>
         </figure>
+        <p>위 파일만 새로 만들면 안 되고, <strong>파일을 옮기고 지우는 일</strong>이 함께 있습니다.</p>
+        <ol>
+          <li>목록 페이지와 그 CSS 를 <code>app/projects/(list)/</code> 로 옮긴다 (내용은 그대로): <code>page.tsx</code>, <code>projects.module.css</code></li>
+          <li>4단계에서 만든 <code>app/projects/loading.tsx</code> 도 <code>(list)/</code> 로 옮기고, 내용을 위 코드로 바꾼다</li>
+          <li>4단계에서 만든 <code>app/loading.tsx</code> 와 <code>app/projects/[id]/loading.tsx</code> 는 <strong>지운다</strong> (남겨 두면 그 아래 페이지의 "없는 주소"가 다시 200 이 됩니다)</li>
+        </ol>
+        <figure class="code cmd">
+          <figcaption><span class="label">터미널 (Git Bash, my-moa 안에서)</span></figcaption>
+          <pre><code>mkdir -p "app/projects/(list)"
+git mv app/projects/page.tsx "app/projects/(list)/page.tsx"
+git mv app/projects/projects.module.css "app/projects/(list)/projects.module.css"
+git mv app/projects/loading.tsx "app/projects/(list)/loading.tsx"
+git rm app/loading.tsx "app/projects/[id]/loading.tsx"</code></pre>
+        </figure>
         <div class="box help"><span class="box-title">🆘 작성자가 실제로 겪은 문제</span><p>없는 프로젝트 주소가 화면에는 "페이지를 찾을 수 없어요"를 보여 주는데, 흐름 테스트의 <code>expect(res.status()).toBe(404)</code> 가 200 으로 실패했습니다. 검색 엔진과 가동 감시는 상태 코드를 보기 때문에, 화면만 404 인 것은 404 가 아닙니다. 위처럼 뼈대(loading.tsx)를 목록 폴더 안으로 옮겨 해결했습니다.</p></div>
         <figure class="code cmd">
           <figcaption><span class="label">터미널</span></figcaption>

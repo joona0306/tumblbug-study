@@ -599,12 +599,14 @@ export default async function DashboardPage() {
             <li><strong>두 탭 실험</strong>: 링크가 2개인 상태에서 대시보드를 탭 2개로 연다. 탭 A에서 1개 추가(3개가 됨). 탭 B에는 아직 폼이 보이는데, 여기서 추가하면 → <strong>"무료 버전은 링크를 3개까지만 만들 수 있어요."</strong> 화면(탭 B)은 속았지만 서버가 막은 것입니다.</li>
           </ol>
         </div>
-        <div class="box why"><span class="box-title">🧪 도전: 남의 링크 수정해보기 (해킹 흉내)</span>
+        <div class="box why"><span class="box-title">🧪 도전: 남의 링크 수정·삭제해보기 (해킹 흉내)</span>
           <ol>
             <li>시크릿 창에서 다른 계정으로 가입하고 링크 1개를 만든다</li>
             <li>Neon → Tables → <strong>link</strong>에서 그 링크의 <code>id</code>를 확인한다 (예: 4)</li>
             <li>원래 창의 대시보드에서 "수정"을 누르고, <kbd>F12</kbd> → Elements 탭에서 <code>input type="hidden" name="id"</code>의 <code>value</code>를 그 번호로 바꾼 뒤 저장</li>
             <li>→ <strong>"링크를 찾을 수 없습니다."</strong> Neon에서 다른 계정의 링크가 그대로인지 확인</li>
+            <li><strong>삭제도 같은 방법으로</strong>: 새로고침한 뒤 내 링크 하나의 "삭제" 버튼 바로 위 <code>input type="hidden" name="id"</code>의 <code>value</code>를 그 번호로 바꾸고 "삭제"를 누른다</li>
+            <li>→ 삭제는 안내 문구 없이 끝나고 내 목록도 그대로입니다. Neon → Tables → <strong>link</strong>를 새로고침해서 다른 계정의 링크가 <strong>지워지지 않고 남아 있는지</strong> 확인</li>
           </ol>
         </div>
         <figure class="code cmd">
@@ -615,7 +617,7 @@ git commit -m "3주차 2단계: 링크 수정과 삭제"</code></pre>
         <ul class="checklist">
           <li><label><input type="checkbox" data-task="w3-s2-code"><span>updateLink/deleteLink, link-item.js, 대시보드 수정</span></label></li>
           <li><label><input type="checkbox" data-task="w3-s2-test"><span>수정·삭제 확인 + 두 탭 실험으로 서버 제한 확인</span></label></li>
-          <li><label><input type="checkbox" data-task="w3-s2-hack"><span>(도전) 숨은 id를 바꿔도 남의 링크가 안 바뀌는 것 확인</span></label></li>
+          <li><label><input type="checkbox" data-task="w3-s2-hack"><span>(도전) 숨은 id를 바꿔도 남의 링크가 안 바뀌고 안 지워지는 것 확인</span></label></li>
         </ul>
         <p class="muted">🔎 정답 코드: <a href="https://github.com/joona0306/tumblbug-study/tree/linktree-week3-step2/projects/01-linktree-clone">linktree-week3-step2</a></p>
       </div>
@@ -969,7 +971,7 @@ git commit -m "3주차 4단계: 로그아웃"</code></pre>
         <h3>① 준비: Neon SQL Editor 열기</h3>
         <ol>
           <li>Neon 콘솔 → 내 프로젝트 → 왼쪽 메뉴 <strong>SQL Editor</strong></li>
-          <li>위쪽 브랜치 선택에서 <strong>개발용(dev) 브랜치</strong>를 고릅니다 — 운영 DB에서는 실습하지 마세요!</li>
+          <li>위쪽 브랜치 선택은 지금 있는 <strong>기본 브랜치</strong> 그대로 둡니다. 개발용(dev) 브랜치는 4주차 3단계에서 처음 만들어요. 아직 배포 전이라 이 DB에는 내 테스트 데이터만 있고, 4주차에 이 기본 브랜치가 운영 DB가 되면 그때부터 SQL 연습은 dev 브랜치에서만 합니다. (아래 SQL 파일 첫 줄 주석의 "개발용(dev) 브랜치"는 4주차 이후 기준이에요)</li>
           <li>아래 SQL을 붙여 넣고, 실행할 부분만 드래그해서 <strong>Run</strong></li>
         </ol>
 
@@ -1069,7 +1071,7 @@ RETURNING id;</code></pre>
     .where(and(eq(link.id, id), eq(link.userId, user.id)))
     .returning({ id: link.id });</code></pre>
         </figure>
-        <div class="box help"><span class="box-title">⚠️ WHERE 없는 UPDATE·DELETE는 전부를 바꿉니다</span><code>UPDATE link SET title = '...'</code>처럼 <code>WHERE</code>를 빼면 <strong>모든 링크의 제목</strong>이 바뀌고, <code>DELETE FROM link</code>는 <strong>모든 링크</strong>를 지웁니다. 되돌리기 버튼도 없어요. 그래서 ① 개발용 브랜치에서만 연습하고 ② 먼저 같은 WHERE로 <code>SELECT</code>를 해서 몇 줄이 걸리는지 본 다음 실행하는 습관을 들이세요. (실수했을 때 되살리는 법은 4주차 백업·복구에서)</div>
+        <div class="box help"><span class="box-title">⚠️ WHERE 없는 UPDATE·DELETE는 전부를 바꿉니다</span><code>UPDATE link SET title = '...'</code>처럼 <code>WHERE</code>를 빼면 <strong>모든 링크의 제목</strong>이 바뀌고, <code>DELETE FROM link</code>는 <strong>모든 링크</strong>를 지웁니다. 되돌리기 버튼도 없어요. 그래서 ① 실제 사용자 데이터가 없는 DB에서만 연습하고(4주차부터는 개발용 dev 브랜치) ② 먼저 같은 WHERE로 <code>SELECT</code>를 해서 몇 줄이 걸리는지 본 다음 실행하는 습관을 들이세요. (지운 데이터를 과거 시점으로 되살리는 연습은 4단계 15주차 "백업·복구 연습"에서 합니다)</div>
         <div class="box check"><span class="box-title">✅ 여기까지 됐는지 확인하는 법</span>
           <ul>
             <li>④의 결과에 내 사용자 이름과 링크 개수가 보인다</li>
