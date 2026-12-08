@@ -117,7 +117,7 @@ jobs:
         env:
           DATABASE_URL: ${{ steps.db.outputs.db_url }}
 
-      # 서버 주소: 탄력적 IP 의 . 을 - 로 바꾼 sslip.io 이름 (3.34.218.244 → 3-34-218-244.sslip.io)
+      # 서버 주소: 탄력적 IP 의 . 을 - 로 바꾼 sslip.io 이름 (203.0.113.10 → 203-0-113-10.sslip.io)
       - name: SSH 준비
         run: |
           echo "SITE=$(echo "$HOST" | tr . -).sslip.io" >> "$GITHUB_ENV"
