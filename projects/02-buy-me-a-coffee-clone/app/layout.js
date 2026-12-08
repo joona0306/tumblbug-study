@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata = {
-  title: "Buy Me a Coffee",
+  title: "커피 한 잔",
   description: "커피 한 잔 값으로 크리에이터를 후원하는 서비스",
 };
 
